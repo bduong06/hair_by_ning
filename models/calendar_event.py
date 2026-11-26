@@ -13,10 +13,9 @@ class CalendarEvent(models.Model):
 
     sale_order_id = fields.Many2one('sale.order', string="Sales Order")
 
-    deposit_amount = fields.Integer(
+    deposit_amount = fields.Float(
         string="Deposit Amount",
-        compute='_compute_deposit_amount',
-        inverse='_inverse_compute_deposit_amount',
+        defaut=0.0
     )
 
     sale_order = fields.Many2many(
@@ -90,19 +89,19 @@ class CalendarEvent(models.Model):
             res['appointment_type_id'] = False
         return res
         
-    @api.depends('appointment_type_id', 'booking_line_ids')
-    def _compute_deposit_amount(self):
+    def calculate_deposit_amount(self):
         for record in self:
+            _logger.info('=== COMPUTING DEPOSIT FOR LINES: %s ===', record.booking_line_ids)
+            total_deposit = 0.0
             for booking_line in record.booking_line_ids:
                 price_unit = booking_line.product_variant_id.lst_price,
-                if price_unit[0] <= 500:
-                    record.deposit_amount += 150
-                else:
-                    record.deposit_amount += 300
+                _logger.info('=== LINE PRODUCT: %s | PRICE: %s ===', booking_line.product_variant_id.name, price_unit)
 
-    @api.depends('appointment_type_id')
-    def _inverse_compute_deposit_amount(self):
-        pass
+                if price_unit[0] <= 500:
+                    total_deposit += 150
+                else:
+                    total_deposit += 300
+            record.deposit_amount = total_deposit
 
     @api.depends('appointment_type_id', 'booking_line_ids')
     def _compute_product_variant_id(self):
