@@ -15,7 +15,7 @@ class CalendarEvent(models.Model):
 
     deposit_amount = fields.Float(
         string="Deposit Amount",
-        defaut=0.0
+        default=0.0
     )
 
     sale_order = fields.Many2many(
