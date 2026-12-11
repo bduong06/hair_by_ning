@@ -3,7 +3,7 @@
 
 import logging
 from odoo import _, api, fields, models, SUPERUSER_ID
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 from odoo.tools import config
 
 _logger = logging.getLogger(__name__)
@@ -89,20 +89,6 @@ class CalendarEvent(models.Model):
             res['appointment_type_id'] = False
         return res
         
-    def calculate_deposit_amount(self):
-        for record in self:
-            _logger.info('=== COMPUTING DEPOSIT FOR LINES: %s ===', record.booking_line_ids)
-            total_deposit = 0.0
-            for booking_line in record.booking_line_ids:
-                price_unit = booking_line.product_variant_id.lst_price,
-                _logger.info('=== LINE PRODUCT: %s | PRICE: %s ===', booking_line.product_variant_id.name, price_unit)
-
-                if price_unit[0] <= 500:
-                    total_deposit += 150
-                else:
-                    total_deposit += 300
-            record.deposit_amount = total_deposit
-
     @api.depends('appointment_type_id', 'booking_line_ids')
     def _compute_product_variant_id(self):
         for record in self:
@@ -355,6 +341,19 @@ class CalendarEvent(models.Model):
 
         return dep_amount
             
+    @api.model
+    def get_attendee_discuss_channel(self, partner_id):
+
+        partner = self.env['res.partner'].browse(partner_id)
+
+        channel = False
+        if partner:
+            channel = partner.get_discuss_channel() #type: ignore
+
+        if not channel:
+            raise UserError(_("No message thread found for %s.") % partner.name)
+
+        return channel.id
 
     def _set_event_name(self, values):
         appointment_type = self.env['appointment.type'].browse(values['appointment_type_id'])

@@ -6,6 +6,7 @@ import {
     dateMinus,
     getRangeFromDate,
 } from "./gantt_helpers";
+import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 import { AppointmentBookingGanttRenderer } from "@appointment/views/gantt/gantt_renderer";
 import { patch } from "@web/core/utils/patch";
@@ -24,6 +25,8 @@ patch(AppointmentBookingGanttRenderer.prototype, {
         if(this.hideNonBusinessHours){
             this._rebuildMetaData();
         }
+        this.notification = useService("notification");
+        this.mailStore = useService("mail.store");
     },
     async computeDerivedParams() {
         const { scale } = this.metaData;
@@ -193,6 +196,27 @@ patch(AppointmentBookingGanttRenderer.prototype, {
         const popoverTarget = ev.target.closest(".o_gantt_pill_wrapper");
         this.popover.open(popoverTarget, await this.getPopoverProps(pill));
     },
+    getPopoverButtons(record){
+        let buttons = [];
+        const partner_ids = record.partner_ids || [];
+        let contact_partner_id = false;
+        buttons = super.getPopoverButtons(record);
+        if (record.partner_ids) {
+            contact_partner_id = record.partner_id
+            ? partner_ids.find(partner_id => partner_id != record.partner_id[0])
+            : partner_ids.length ? partner_ids[0] : false;
+        }
+        if(contact_partner_id){
+            buttons.push({
+                class: 'o_appointment_booking_message btn btn-sm btn-primary',
+                onClick: () => {
+                    this.onClickOpenMessage(contact_partner_id);
+                },
+                text: _t("Message")
+            })
+        }
+        return buttons;
+    },
     ganttCellAttClass(row, column) {
         return {
             o_sample_data_disabled: this.isDisabled(row),
@@ -203,6 +227,29 @@ patch(AppointmentBookingGanttRenderer.prototype, {
             o_group_open: !this.model.isClosed(row.id),
             o_gantt_readonly: row.readonly,
         };
+    },
+    async onClickOpenMessage(partner_id) {
+
+        const channelId = await this.orm.call(
+            "calendar.event",
+            "get_attendee_discuss_channel",
+            [partner_id]
+        );
+
+        if (channelId) {
+            const thread = await this.mailStore.Thread.insert({
+                model: "discuss.channel",
+                id: channelId,
+            });
+            thread.open();
+        } else {
+            this.notification.add(_t("Customer discuss channel not found"), {
+                title: "Info",
+                type: "info", // Options: "info", "warning", "danger", "success"
+                sticky: false,   // Set to true if the user must manually close it
+            });
+
+        }
     },
     async _rebuildMetaData(){
         const metaData = this.metaData;
