@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="hair_by_ning.ActivityMenu" t-inherit="mail.ActivityMenu" t-inherit-mode="extension">
+        <!-- Replace the main dropdown body -->
+        <xpath expr="//div[contains(@t-att-class,'o-mail-ActivityMenu')]" position="inside">
+            <div class="p-2 border-bottom bg-light d-flex justify-content-between align-items-center">
+                <strong class="text-uppercase small">Today's Appointments</strong>
+                <span class="badge rounded-pill text-bg-primary" t-esc="salonState.appointments.length"/>
+            </div>
+
+            <div class="o-salon-appointments-list" style="max-height: 70vh; overflow-y: auto;">
+                <t t-if="salonState.loading">
+                    <div class="p-3 text-center text-muted">Loading schedule...</div>
+                </t>
+                <t t-elif="!salonState.appointments.length">
+                    <div class="p-3 text-center text-muted">No appointments scheduled for today</div>
+                </t>
+                <t t-else="">
+                    <t t-foreach="salonState.appointments" t-as="appt" t-key="appt.id">
+                        <div class="d-flex justify-content-between align-items-center p-2 border-bottom list-group-item-action cursor-pointer"
+                             t-on-click="() => this.openAppointment(appt.id)">
+                            <div>
+                                <div class="fw-bold" t-esc="appt.current_attendee ? appt.current_attendee[1] : appt.name"/>
+                                <small class="text-muted" t-esc="appt.name.split('-')[1]"/>
+                            </div>
+                            <div class="text-end">
+                                <t t-if="appt.appointment_status == 'attended'">
+                                    <span class="badge text-bg-success" t-esc="appt.display_time.split(' ')[2].slice(1, 6)"/>
+                                </t>
+                                <t t-else="">
+                                    <span class="badge text-bg-secondary" t-esc="appt.display_time.split(' ')[2].slice(1, 6)"/>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </div>
+        </xpath>
+
+        <!-- Hide the default empty activity message -->
+        <xpath expr="//a[contains(@t-on-click, 'openMyActivities')]" position="replace"/>
+        <xpath expr="//div[hasclass('o-mail-ActivityMenu-empty')]" position="replace"/>
+    </t>
+</templates>

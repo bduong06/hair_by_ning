@@ -13,15 +13,31 @@
     color: #3B5998 !important; /* Official Facebook blue */
 }
 
+.bi-instagram {
+    color: #e4405f !important; /* Official Facebook blue */
+}
+
 .btn-facebook {
     color: #fff !important;
     background-color: #3B5998 !important; /* Official Facebook blue */
     border-color: #3B5998 !important; /* Official Facebook blue */
 }
 
+.btn-instagram {
+    color: #fff !important;
+    background-color: #e4405f !important;
+    border-color: #e4405f !important;
+}
+
 .btn-facebook:hover {
     color: #fff !important;
     background-color: #3B5998 !important; /* Official Facebook blue */
+    opacity: .8 !important;
+}
+
+.btn-instagram:hover {
+    color: #fff !important;
+    background-color: #e4405f !important;
     opacity: .8 !important;
 }
 
@@ -65,7 +81,6 @@
   background-repeat: no-repeat;
   background-position: center;
   background-size: 100%;
- /* background-image: url('../images/icons/line.svg');*/
 }
 
 .bi-facebook {
@@ -75,7 +90,15 @@
   background-repeat: no-repeat;
   background-position: center;
   background-size: 100%;
- /* background-image: url('../images/icons/line.svg');*/
+}
+
+.bi-instagram {
+  width: 32px;
+  height: 32px;
+  display: inline-block;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 100%;
 }
 
 .bi-line::before {
@@ -84,4 +107,8 @@
 
 .bi-facebook::before {
     content: "\f344";
+}
+
+.bi-instagram::before {
+    content: "\f437";
 }

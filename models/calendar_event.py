@@ -88,7 +88,12 @@ class CalendarEvent(models.Model):
         if res.get('appointment_type_id') and resource_ids and 'appointment_type_id' in fields_list:
             res['appointment_type_id'] = False
         return res
-        
+
+    def _compute_current_attendee(self):
+        for event in self:
+            current_attendee = event.attendee_ids
+            event.current_attendee = current_attendee and current_attendee[0]
+
     @api.depends('appointment_type_id', 'booking_line_ids')
     def _compute_product_variant_id(self):
         for record in self:
