@@ -318,6 +318,7 @@ class CalendarEvent(models.Model):
             'origin': self.name,
             'order_line': order_line,
         })
+
         order.action_confirm()
         draft_invoice = order._create_invoices()
 
@@ -334,18 +335,6 @@ class CalendarEvent(models.Model):
         appointment = self.env['appointment.type'].sudo().browse(appointment_type_id)
         return appointment.product_id.product_tmpl_id.attribute_line_ids.display_name
 
-    def calculate_deposit_amount(self):
-        self.ensure_one()
- 
-        dep_amount = 0.0
-        for booking_line in self.booking_line_ids:
-            if booking_line.product_variant_id.lst_price > 500:
-                dep_amount += 300
-            else:
-                dep_amount += 150
-
-        return dep_amount
-            
     @api.model
     def get_attendee_discuss_channel(self, partner_id):
 
