@@ -21,7 +21,7 @@
                              t-on-click="() => this.openAppointment(appt.id)">
                             <div>
                                 <div class="fw-bold" t-esc="appt.current_attendee ? appt.current_attendee[1] : appt.name"/>
-                                <small class="text-muted" t-esc="appt.name.rsplit('-', 1)[-1]"/>
+                                <small class="text-muted" t-esc="appt.name.split('-')[-1]"/>
                             </div>
                             <div class="text-end">
                                 <t t-if="appt.appointment_status == 'attended'">
