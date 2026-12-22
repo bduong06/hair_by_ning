@@ -21,7 +21,7 @@
                              t-on-click="() => this.openAppointment(appt.id)">
                             <div>
                                 <div class="fw-bold" t-esc="appt.current_attendee ? appt.current_attendee[1] : appt.name"/>
-                                <small class="text-muted" t-esc="appt.name.split('-')[-1]"/>
+                                <small class="text-muted" t-esc="appt.name.split('-').at(-1)"/>
                             </div>
                             <div class="text-end">
                                 <t t-if="appt.appointment_status == 'attended'">
@@ -36,7 +36,6 @@
                 </t>
             </div>
         </xpath>
-
         <!-- Hide the default empty activity message -->
         <xpath expr="//a[contains(@t-on-click, 'openMyActivities')]" position="replace"/>
         <xpath expr="//div[hasclass('o-mail-ActivityMenu-empty')]" position="replace"/>
