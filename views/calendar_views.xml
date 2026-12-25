@@ -30,18 +30,20 @@
                 <attribute name="invisible">1</attribute>
             </xpath>
             <xpath expr="//field[@name='description']" position="before">
-                <group invisible="sale_order_id or not booking_id">
+                <group>
                     <div class="o_row text-end">
-                        <label class="oe_inline" for="deposit_amount" string="Deposit"/>
-                        <div style="max-width: 50px;">
+                        <label class="oe_inline" for="deposit_amount" string="Deposit" invisible="sale_order_id"/>
+                        <div style="max-width: 50px;" invisible="sale_order_id">
                             <field name="deposit_amount" nolabel="1"/>
                         </div>
                         <button name="action_make_deposit" 
+                            invisible="sale_order_id or not booking_id"
                             string="Deposit"
                             type="object" 
                             class="oe_inline btn-primary oe_highlight ms-2"
                         />
                         <button name="action_create_invoice" 
+                            invisible="sale_order_id or not booking_id"
                             string="Invoice"
                             type="object" 
                             class="oe_inline btn-primary oe_highlight ms-2"

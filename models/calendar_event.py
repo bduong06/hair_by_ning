@@ -197,7 +197,22 @@ class CalendarEvent(models.Model):
                                 "There are no chairs available for this time slot"
                             ))
 
-        return super(CalendarEvent, self).create(vals_list)
+        records = super(CalendarEvent, self).create(vals_list)
+        # Capture IDs, as recordsets cannot be passed safely across cursors
+        record_ids = records.ids
+        
+        def _after_commit():
+            with self.env.registry.cursor() as new_cr:
+                new_env = api.Environment(new_cr, self.env.uid, self.env.context)
+                new_records = new_env['calendar.event'].browse(record_ids)
+                # Safe to trigger external calls or async workers here
+                for record in new_records:
+                    if record.deposit_amount:
+                        record.action_make_deposit()
+
+        self.env.cr.postcommit.add(_after_commit)
+        return records
+
 
     def action_make_deposit(self):
         self.ensure_one()
