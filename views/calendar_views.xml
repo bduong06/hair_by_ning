@@ -115,6 +115,30 @@
                             <field name="resource_ids" string="Resources" options="{'no_create': True}"
                                    invisible="1" domain="[('appointment_type_ids', 'in', appointment_type_id)]" widget="many2many_tags"/>
                         </group>
+                        <group>
+                            <div class="o_row text-end">
+                                <label class="oe_inline" for="deposit_amount" string="Deposit" invisible="sale_order_id"/>
+                                <div style="max-width: 50px;" invisible="sale_order_id">
+                                    <field name="deposit_amount" nolabel="1"/>
+                                </div>
+                                <button name="action_make_deposit" 
+                                    invisible="sale_order_id or not booking_id"
+                                    string="Deposit"
+                                    type="object" 
+                                    class="oe_inline btn-primary oe_highlight ms-2"
+                                />
+                                <button name="action_create_invoice" 
+                                    invisible="sale_order_id or not booking_id"
+                                    string="Invoice"
+                                    type="object" 
+                                    class="oe_inline btn-primary oe_highlight ms-2"
+                                />
+                            </div>
+                        </group>
+                        <div invisible="not sale_order_id">
+                            <field name="invoice_ids" quickEditMode="1"
+                                    force_editable="1" context="{'quickEditMode': 'on' }"/>
+                        </div>
                         <field name="description" placeholder="Extra Comments..."/>
                     </group>
                 </sheet>
