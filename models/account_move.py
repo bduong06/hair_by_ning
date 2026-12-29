@@ -15,8 +15,20 @@ class AccountMove(models.Model):
         string='Color Index',
         compute='_compute_color'
     )
-
     _inherit = ['account.move']
+
+    def action_post(self):
+        res = super().action_post()
+        if self.env.context.get('close_after_payment') and len(self) == 1:
+            return {
+                'type': 'ir.actions.act_window',
+                'res_model': 'account.move',
+                'res_id': self.id,
+                'view_mode': 'form',
+                'target': 'new',
+                'context': {'close_after_payment': True},
+            }
+        return res
 
     def _invoice_paid_hook(self):
         # OVERRIDE
@@ -66,5 +78,5 @@ class AccountMove(models.Model):
         return {
             'filename': filename,
             'filetype': 'pdf',
-            'content': content_by_id[self.id],
+            'content': content_by_id[self.id] if content_by_id else False,
         }

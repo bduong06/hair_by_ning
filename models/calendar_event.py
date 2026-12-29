@@ -272,6 +272,7 @@ class CalendarEvent(models.Model):
         payment_register.action_create_payments()
 
         #create invoice with down payment deducted and leave it in draft, so items can be added at payment
+        """
         context = {
             'active_model': 'sale.order',
             'active_ids': [order.id],
@@ -293,7 +294,7 @@ class CalendarEvent(models.Model):
                     'invoice_date_due': self.start,
                     'invoice_payment_term_id': False 
                 })
-
+        """
         invoice_url = f"/inv/{dp_invoice.id}"
         base_url = config.get("base_url", "https://hairbyning.com")
         uri = f"{base_url}{invoice_url}"
@@ -308,6 +309,20 @@ class CalendarEvent(models.Model):
 
         # Log to chatter so the admin sees it
         self.message_post(body=f"✅ Deposit Order {order.name} created.")
+
+        """
+        poster = self.env.user._is_internal() and self.env.user.id or SUPERUSER_ID
+        invoice.with_user(poster).message_post_with_source(
+            'mail.message_origin_link',
+            render_values={'self': invoice, 'origin': order},
+            subtype_xmlid='mail.mt_note',
+        )
+
+        title = _("Down payment invoice")
+        order.with_user(poster).message_post(
+            body=_("%s has been created", invoice._get_html_link(title=title)),
+        )
+        """
 
         return True
 

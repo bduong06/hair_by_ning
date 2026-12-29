@@ -50,9 +50,50 @@
                         />
                     </div>
                 </group>
-                <div invisible="not sale_order_id">
+                <div class="w-100">
+                    <field name="sale_order" quickEditMode="1"
+                        invisible="not sale_order"
+                        force_editable="1" context="{'quickEditMode': 'on'}">
+                        <kanban create="false" delete="false">
+                            <field name="partner_id"/>
+                            <field name="date_order"/>
+                            <field name="amount_total"/>
+                            <field name="currency_id"/>
+                            <field name="state"/>
+                            <templates>
+                                <t t-name="card" invisible="invoice_status == 'invoiced'">
+                                    <div class="row d-flex justify-content-between align-items-center mb-1">
+                                        <div class="col-6">
+                                            <strong class="text-truncate pe-2">
+                                                <field name="partner_id"/>
+                                            </strong>
+                                        </div>
+                                        <div class="col-6 text-end">
+                                            <span class="fw-bold">
+                                                <i class="fa fa-clock-o me-1" title="Order Date"/>
+                                                <field name="date_order" type="row"/>
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="row d-flex justify-content-between align-items-center">
+                                        <div class="col-6">
+                                            <span class="fw-bold">
+                                                <field name="amount_total" widget="monetary"/>
+                                            </span>
+                                        </div>
+                                        <div class="col-6">
+                                            <span class="badge text-bg-light border text-dark">
+                                                <field name="invoice_status"/>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </t>
+                            </templates>
+                        </kanban>
+                    </field>
                     <field name="invoice_ids" quickEditMode="1"
-                           force_editable="1" context="{'quickEditMode': 'on' }"/>
+                        invisible="not sale_order"
+                        force_editable="1" context="{'quickEditMode': 'on'}"/>
                 </div>
             </xpath>
         </field>
